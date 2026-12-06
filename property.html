@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Analyser | NjeriLabs</title>
+<style>
+* { box-sizing: border-box; }
+:root {
+  --bg: #0b1120;
+  --panel: #141e30;
+  --border: #29354a;
+  --accent: #a78bfa;
+  --muted: #aab8cc;
+  --green: #6ee7b7;
+  --red: #f87171;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+nav {
+  padding: 20px 6%;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+nav a {
+  color: #f1f5f9;
+  text-decoration: none;
+}
+.logo {
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+.accent { color: var(--accent); }
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 45px 5%;
+}
+.tag {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.2;
+  margin: 15px 0;
+}
+h2 { font-size: 21px; }
+p { color: var(--muted); }
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+  margin-top: 30px;
+  align-items: start;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 25px;
+}
+.fields, .results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: #f1f5f9;
+  font-size: 16px;
+}
+input:focus, select:focus {
+  outline: 2px solid var(--accent);
+}
+.metric {
+  background: var(--bg);
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.metric strong {
+  display: block;
+  font-size: clamp(18px, 3vw, 28px);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.bar {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  margin: 20px 0;
+}
+.bar div { transition: width .2s; }
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: bold;
+  background: var(--accent);
+  color: var(--bg);
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: #f1f5f9;
+}
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 25px;
+}
+#error {
+  color: var(--red);
+  font-size: 14px;
+}
+footer {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .fields, .results { grid-template-columns: 1fr; }
+  .panel { padding: 16px; }
+}
+@media print {
+  body { background: white; color: black; }
+  .panel, .metric, input, select {
+    background: white;
+    color: black;
+    border-color: #ccc;
+  }
+  p, label, .note, .metric small, footer {
+    color: #444;
+  }
+  .positive, .negative, .accent, .tag {
+    color: black;
+  }
+  .actions, nav { display: none; }
+  .layout { display: block; }
+  .panel { margin-bottom: 20px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">
+    NJERI<span class="accent">LABS.</span>
+  </a>
+  <a href="index.html">Back to homepage</a>
+</nav>
+
+<main>
+<div class="tag">PROJECT 001 / FINANCIAL ANALYTICS</div>
+<h1>Property <span class="accent">Analyser.</span></h1>
+<p>Explore the financial performance of a rental property through interactive modelling.</p>
+
+<div class="layout">
+<section class="panel">
+<h2>Property details</h2>
+
+<form id="propertyForm">
+<div class="fields">
+
+<div>
+<label for="price">Purchase price (£)</label>
+<input id="price" type="number" min="1" value="150000" required>
+</div>
+
+<div>
+<label for="rent">Monthly rent (£)</label>
+<input id="rent" type="number" min="0" value="1000" required>
+</div>
+
+<div>
+<label for="deposit">Deposit (%)</label>
+<input id="deposit" type="number" min="0" max="100" step="0.1" value="25" required>
+</div>
+
+<div>
+<label for="rate">Annual interest rate (%)</label>
+<input id="rate" type="number" min="0" max="100" step="0.01" value="5" required>
+</div>
+
+<div>
+<label for="mortgageType">Mortgage type</label>
+<select id="mortgageType">
+<option value="interest">Interest only</option>
+<option value="repayment">Repayment</option>
+</select>
+</div>
+
+<div>
+<label for="term">Mortgage term (years)</label>
+<input id="term" type="number" min="1" max="50" value="25" required>
+</div>
+
+<div>
+<label for="expenses">Monthly operating costs (£)</label>
+<input id="expenses" type="number" min="0" value="200" required>
+</div>
+
+<div>
+<label for="vacancy">Vacancy allowance (%)</label>
+<input id="vacancy" type="number" min="0" max="100" step="0.1" value="5" required>
+</div>
+
+<div>
+<label for="renovation">Renovation costs (£)</label>
+<input id="renovation" type="number" min="0" value="5000" required>
+</div>
+
+<div>
+<label for="fees">Purchase taxes and fees (£)</label>
+<input id="fees" type="number" min="0" value="3000" required>
+</div>
+
+</div>
+
+<p id="error" role="alert"></p>
+
+<div class="actions">
+<button type="button" onclick="window.print()">Print report</button>
+<button type="reset" class="secondary">Reset values</button>
+</div>
+</form>
+
+<p class="note">
+Enter your own estimates for maintenance, insurance,
+management fees, purchase taxes and other applicable costs.
+The default figures are illustrative only.
+</p>
+</section>
+
+<section class="panel" aria-live="polite">
+<h2>Financial overview</h2>
+
+<div class="results">
+
+<div class="metric">
+<small>Gross rental yield</small>
+<strong class="accent" id="yield">—</strong>
+</div>
+
+<div class="metric">
+<small>Monthly cash flow</small>
+<strong id="cashflow">—</strong>
+</div>
+
+<div class="metric">
+<small>Annual cash flow</small>
+<strong id="annual">—</strong>
+</div>
+
+<div class="metric">
+<small>Cash-on-cash return</small>
+<strong id="roi">—</strong>
+</div>
+
+<div class="metric">
+<small>Monthly mortgage payment</small>
+<strong id="payment">—</strong>
+</div>
+
+<div class="metric">
+<small>Total upfront cash</small>
+<strong id="upfront">—</strong>
+</div>
+
+</div>
+
+<h2>Monthly income breakdown</h2>
+
+<div class="bar" aria-hidden="true">
+<div id="mortgageBar" style="background:#a78bfa"></div>
+<div id="expenseBar" style="background:#64748b"></div>
+<div id="profitBar" style="background:#34d399"></div>
+</div>
+
+<div class="row">
+<span>Expected rental income</span>
+<strong id="income">—</strong>
+</div>
+
+<div class="row">
+<span>Mortgage payment</span>
+<strong id="mortgageCost">—</strong>
+</div>
+
+<div class="row">
+<span>Operating expenses</span>
+<strong id="operatingCost">—</strong>
+</div>
+
+<div class="row">
+<span>Remaining cash flow</span>
+<strong id="remaining">—</strong>
+</div>
+
+<div class="row">
+<span>Mortgage loan amount</span>
+<strong id="loan">—</strong>
+</div>
+
+<div class="row">
+<span>Deposit required</span>
+<strong id="depositCash">—</strong>
+</div>
+
+<p class="note">
+Results are estimates before income tax.
+This tool is for educational purposes only and does
+not provide financial, mortgage or investment advice.
+Actual costs and returns may differ substantially.
+</p>
+
+</section>
+</div>
+
+<section class="panel" style="margin-top:24px">
+<h2>Methodology</h2>
+<p>Gross rental yield = Annual advertised rent ÷ Purchase price × 100.</p>
+<p>Expected rental income = Monthly rent × (1 − Vacancy rate).</p>
+<p>Monthly cash flow = Expected rental income − Operating costs − Mortgage payment.</p>
+<p>Cash-on-cash return = Annual cash flow ÷ Total upfront cash × 100.</p>
+<p>Total upfront cash = Deposit + Renovation costs + Purchase taxes and fees.</p>
+<p>Interest-only payments use the loan balance multiplied by the monthly interest rate. Repayment mortgages use the standard fixed-rate amortisation formula.</p>
+<p>Assumptions include a constant interest rate, constant operating costs and no property appreciation. Mortgage fees and additional reserves must be entered separately where applicable.</p>
+</section>
+
+</main>
+
+<footer>© 2026 NjeriLabs | Independent Analytics Portfolio</footer>
+
+<script>
+const form = document.getElementById("propertyForm");
+
+const money = n => new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP"
+}).format(n);
+
+const number = id => Number(document.getElementById(id).value);
+
+function show(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function signed(id, value, formatted) {
+  const element = document.getElementById(id);
+  element.textContent = formatted;
+  element.className = value >= 0 ? "positive" : "negative";
+}
+
+function calculate() {
+  const outputIds = [
+    "yield", "cashflow", "annual", "roi", "payment",
+    "upfront", "income", "mortgageCost", "operatingCost",
+    "remaining", "loan", "depositCash"
+  ];
+
+  if (!form.checkValidity()) {
+    show("error", "Please enter valid values in all fields.");
+    outputIds.forEach(id => show(id, "—"));
+    ["mortgageBar", "expenseBar", "profitBar"].forEach(id => {
+      document.getElementById(id).style.width = "0%";
+    });
+    return;
+  }
+
+  show("error", "");
+
+  const price = number("price");
+  const rent = number("rent");
+  const deposit = number("deposit") / 100;
+  const rate = number("rate") / 1200;
+  const months = number("term") * 12;
+  const expenses = number("expenses");
+  const vacancy = number("vacancy") / 100;
+  const renovation = number("renovation");
+  const fees = number("fees");
+
+  const type = document.getElementById("mortgageType").value;
+  const depositCash = price * deposit;
+  const loan = price - depositCash;
+
+  let payment = loan * rate;
+
+  if (type === "repayment") {
+    payment = rate === 0
+      ? loan / months
+      : loan * rate / (1 - Math.pow(1 + rate, -months));
+  }
+
+  const income = rent * (1 - vacancy);
+  const cashflow = income - expenses - payment;
+  const annual = cashflow * 12;
+  const upfront = depositCash + renovation + fees;
+  const grossYield = rent * 12 / price * 100;
+  const roi = upfront > 0 ? annual / upfront * 100 : null;
+
+  show("yield", grossYield.toFixed(2) + "%");
+  signed("cashflow", cashflow, money(cashflow));
+  signed("annual", annual, money(annual));
+
+  if (roi === null) {
+    show("roi", "N/A");
+  } else {
+    signed("roi", roi, roi.toFixed(2) + "%");
+  }
+
+  show("payment", money(payment));
+  show("upfront", money(upfront));
+  show("income", money(income));
+  show("mortgageCost", money(payment));
+  show("operatingCost", money(expenses));
+  signed("remaining", cashflow, money(cashflow));
+  show("loan", money(loan));
+  show("depositCash", money(depositCash));
+
+  const total = Math.max(
+    1, payment + expenses + Math.max(0, cashflow)
+  );
+
+  document.getElementById("mortgageBar").style.width =
+    payment / total * 100 + "%";
+
+  document.getElementById("expenseBar").style.width =
+    expenses / total * 100 + "%";
+
+  document.getElementById("profitBar").style.width =
+    Math.max(0, cashflow) / total * 100 + "%";
+}
+
+form.addEventListener("input", calculate);
+form.addEventListener("change", calculate);
+form.addEventListener("reset", () => setTimeout(calculate, 0));
+
+calculate();
+</script>
+
+</body>
+</html>
